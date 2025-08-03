@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maze</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    #game-container {
+      position: relative;
+      width: 468px;
+      height: 360px;
+      margin: 20px auto;
+      background: url('https://i.postimg.cc/QCnMHsDG/Untitled-design-2.png') no-repeat center;
+      background-size: cover;
+      border: 2px solid #222;
+    }
+
+    #player {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: red;
+      border-radius: 50%;
+      top: 300px;
+      left: 400px;
+      z-index: 2;
+    }
+
+    .wall {
+      position: absolute;
+      background-color: rgba(0, 0, 0, 0); /* Make visible for debugging if needed */
+      z-index: 1;
+    }
+
+    #goal {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 40px;
+      height: 40px;
+      background-color: rgba(255, 255, 0, 0.2);
+      z-index: 1;
+    }
+
+    #instructions {
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    #controls {
+      margin-top: 15px;
+    }
+
+    #controls button {
+      font-size: 24px;
+      margin: 5px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background-color: #eee;
+      cursor: pointer;
+    }
+
+    #controls button:active {
+      background-color: #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Help Bhopali pirate reach Pahadan Gadhu🫏</h2>
+
+<div id="game-container">
+  <div id="player"></div>
+  <div id="goal"></div>
+
+  <!-- Sample Walls (add more if you want to block paths) -->
+  <div class="wall" style="top: 0px; left: 0px; width: 468px; height: 6px;"></div>
+  <div class="wall" style="top: 354px; left: 0px; width: 468px; height: 6px;"></div>
+  <div class="wall" style="top: 0px; left: 0px; width: 6px; height: 360px;"></div>
+  <div class="wall" style="top: 0px; left: 462px; width: 6px; height: 360px;"></div>
+
+  <!-- Add more .wall divs here to match your maze -->
+</div>
+
+<div id="instructions">Use arrow keys or buttons below to move</div>
+
+<div id="controls">
+  <button onclick="move('up')">⬆️</button><br>
+  <button onclick="move('left')">⬅️</button>
+  <button onclick="move('down')">⬇️</button>
+  <button onclick="move('right')">➡️</button>
+</div>
+
+<audio id="win-sound" src="https://files.catbox.moe/ytrxd8.mp3"></audio>
+
+<script>
+  const player = document.getElementById("player");
+  const goal = document.getElementById("goal");
+  const winSound = document.getElementById("win-sound");
+  const walls = document.querySelectorAll(".wall");
+
+  let posX = 400;
+  let posY = 300;
+  let gameWon = false;
+
+  function isColliding(ax, ay, bx, by, aw = 20, ah = 20, bw, bh) {
+    return ax < bx + bw &&
+           ax + aw > bx &&
+           ay < by + bh &&
+           ay + ah > by;
+  }
+
+  function checkWallCollision(newX, newY) {
+    for (let wall of walls) {
+      const wx = wall.offsetLeft;
+      const wy = wall.offsetTop;
+      const ww = wall.offsetWidth;
+      const wh = wall.offsetHeight;
+      if (isColliding(newX, newY, wx, wy, 20, 20, ww, wh)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function checkGoalCollision(newX, newY) {
+    const gx = goal.offsetLeft;
+    const gy = goal.offsetTop;
+    const gw = goal.offsetWidth;
+    const gh = goal.offsetHeight;
+    return isColliding(newX, newY, gx, gy, 20, 20, gw, gh);
+  }
+
+  function move(direction) {
+    if (gameWon) return;
+
+    const step = 5;
+    let newX = posX;
+    let newY = posY;
+
+    if (direction === "up") newY -= step;
+    if (direction === "down") newY += step;
+    if (direction === "left") newX -= step;
+    if (direction === "right") newX += step;
+
+    newX = Math.max(0, Math.min(newX, 448));
+    newY = Math.max(0, Math.min(newY, 340));
+
+    if (!checkWallCollision(newX, newY)) {
+      posX = newX;
+      posY = newY;
+      player.style.left = posX + "px";
+      player.style.top = posY + "px";
+    }
+
+    if (checkGoalCollision(posX, posY)) {
+      gameWon = true;
+      winSound.play();
+      setTimeout(() => alert("Wow Kongouratulations!!!"), 100);
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    switch (e.key) {
+      case "ArrowUp": move("up"); break;
+      case "ArrowDown": move("down"); break;
+      case "ArrowLeft": move("left"); break;
+      case "ArrowRight": move("right"); break;
+    }
+  });
+</script>
+<audio id="bg-music" src="https://files.catbox.moe/odynkk.mp3" autoplay loop></audio>
+<img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGViMXM4cGJ1aDdrM3dseGcwMnptZDRyOThtdTVoY2U1Z3Nvbm94NiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Bpi7bVwAJ7Fyrlv3Tv/giphy.gif" id="corner-animation">
+
+</body>
+</html>
